@@ -48,12 +48,14 @@ const ACCEPTED_PAPERS = [
    - when: text shown as the date ("Jan 2027", "Feb 11, 2027", or "To be announced")
    - text: the update itself
    - confirmed: true = solid border (happened / fixed), false = dashed (upcoming, not yet set)
+   - submit: true adds an orange "Submit" link to that update (shown only while SUBMISSION_URL is set)
+   - link: where "Latest" under the title goes when this is the newest update (default: the Updates section)
    The most recent CONFIRMED item also appears under the title as "Latest".
    ===================================================================== */
 const UPDATES = [
   { when: "To be announced", text: "Workshop day and room at CHI 2027", confirmed: false },
   { when: "Dec 2026", text: "Workshop website launched", confirmed: true },
-  { when: "Dec 2026", text: "Call for participation released; submissions are open", confirmed: true },
+  { when: "Dec 2026", text: "Call for participation released; submissions are open", confirmed: true, submit: true, link: "#call" },
 ];
 </script>
 
@@ -88,10 +90,26 @@ const UPDATES = [
   .menubar nav a { text-decoration: none; white-space: nowrap; padding: 4px 0; border-bottom: 1.5px solid transparent; }
   .menubar nav a:hover { border-bottom-color: var(--rule); }
   .menubar nav a.active { border-bottom-color: var(--ink); }
+  /* submit links: one accent-coloured button style everywhere */
+  a.submit-btn { display: inline-block; background: var(--accent); color: #fff !important; text-decoration: none; font-weight: 600;
+                 padding: 7px 14px; border-radius: 3px; border: 0; line-height: 1.3; }
+  a.submit-btn:hover { background: #973b18; }
+  a.submit-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  a.submit-btn[hidden] { display: none; }
+  .menubar nav { flex: 1; min-width: 0; justify-content: flex-end; }
+  .menubar .nav-submit { flex-shrink: 0; padding: 5px 12px; font-size: 14px; }
+  .actions { align-items: center; }
+  #submit-box a.submit-btn { margin-top: 6px; }
+  .updates a.upd-submit { margin-left: 10px; }
+  a.submit-text { color: var(--accent) !important; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  a.submit-text:hover { color: #973b18 !important; }
+  a.submit-text[hidden] { display: none; }
 
   /* ---------- hero ---------- */
   .hero { border-bottom: 1px solid var(--rule); }
   .hero-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 48px; align-items: stretch; margin-top: 160px; margin-bottom: 150px; }
+  .chi-logo { display: inline-block; margin-bottom: 28px; }
+  .chi-logo img { height: 64px; width: auto; display: block; }
   h1 { font-family: var(--serif); font-weight: 400; line-height: 1.04; letter-spacing: -.015em; margin: 0; font-size: clamp(36px, 4.8vw, 66px); max-width: 15ch; }
   .venue { margin: 22px 0 0; font-size: 16px; color: var(--muted); }
   .venue .i { white-space: nowrap; margin-right: 6px; }
@@ -160,8 +178,8 @@ const UPDATES = [
   .agenda li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
   .agenda li .min { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
   .agenda li b { font-weight: 600; display: block; }
-  .agenda.leads li:last-child { border-bottom: 0; padding-bottom: 4px; }
-  .agenda.leads + .stem { margin: 0 0 0 84px; }
+  .agenda.leads li:last-child { border-bottom: 0; padding-bottom: 6px; }
+  .agenda.leads + .stem { margin: 18px 0 0 84px; }
   .stem { margin-top: 20px; padding: 20px 22px 22px; background: #fff; border: 1px solid var(--rule); }
   .block .stem p.sentence { font-family: var(--serif); font-size: 23px; line-height: 1.6; margin: 10px 0 0; }
   .blank { display: inline; padding: 1px 10px; border-radius: 2px; }
@@ -206,6 +224,7 @@ const UPDATES = [
     .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .frow { grid-template-columns: 1fr; gap: 6px; }
     .menubar .mark { display: none; }
+    .menubar nav { justify-content: flex-start; }
     .hero-top { margin-top: 88px; margin-bottom: 96px; gap: 24px; }
     h1 { font-size: clamp(34px, 5vw, 78px); }
     .hero-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
@@ -217,6 +236,8 @@ const UPDATES = [
   }
   /* title and graphic stay side by side down to tablet width; below that the graphic spans the full column like the text */
   @media (max-width: 720px) {
+    .chi-logo img { height: 52px; }
+    .chi-logo { margin-bottom: 20px; }
     .agenda.leads + .stem { margin-left: 0; }
     .hero-top { grid-template-columns: 1fr; gap: 28px; }
     h1 { font-size: clamp(34px, 7.5vw, 52px); }
@@ -246,6 +267,7 @@ const UPDATES = [
       <a href="#organizers">Organizers</a>
       <a href="#papers" id="nav-papers" hidden>Accepted papers</a>
     </nav>
+    <a class="submit-btn submit-link nav-submit" href="#call" target="_blank" rel="noopener" hidden>Submit</a>
   </div>
 </header>
 
@@ -254,6 +276,8 @@ const UPDATES = [
   <div class="wrap">
     <div class="hero-top">
       <div>
+        <a class="chi-logo" href="https://chi2027.acm.org/" target="_blank" rel="noopener"><img src="assets/logos/chi2027.svg" alt="ACM CHI 2027"
+           onerror="if (!this.dataset.tried) { this.dataset.tried = 1; this.src = 'assets/logos/chi2027.png'; } else { this.closest('a').remove(); }"></a>
         <h1>Designing for Public AI Literacy in Informal Learning Settings</h1>
         <p class="venue"><span class="i">ACM CHI 2027 Workshop</span> <span class="i"><span class="sep">|</span>Pittsburgh, PA</span> <span class="i"><span class="sep">|</span>May 10–14, 2027</span></p>
         <a class="latest" id="latest" href="#updates"></a>
@@ -270,7 +294,7 @@ const UPDATES = [
         <span class="label">The workshop</span>
         <p class="lede">Bringing together HCI researchers, designers, and practitioners to build cumulative design knowledge for public AI literacy in museums, libraries, and other informal settings.</p>
         <p>Participants contribute AI-literacy experiences they have designed or studied; working across these cases, we articulate and stress-test the design strategies behind them.</p>
-        <div class="actions"><a class="primary" href="#call">Call for participation →</a><a href="https://doi.org/10.1145/3856832.3871960" target="_blank" rel="noopener">Workshop paper (DOI)</a></div>
+        <div class="actions"><a class="submit-text submit-link" href="#call" target="_blank" rel="noopener" hidden>Submit a position paper →</a><a class="primary" href="#call">Call for participation →</a><a href="https://doi.org/10.1145/3856832.3871960" target="_blank" rel="noopener">Workshop paper (DOI)</a></div>
       </div>
       <div>
         <span class="label">Key dates</span>
@@ -328,7 +352,7 @@ const UPDATES = [
 
       <h3>Submission details</h3>
       <div class="specs">
-        <div class="solid"><span class="label">Length</span>2–4 pages, including references</div>
+        <div class="solid"><span class="label">Length</span>2–4 pages, including references; abstract of up to 150 words</div>
         <div class="solid"><span class="label">Template</span><a href="https://www.acm.org/publications/proceedings-template" target="_blank" rel="noopener">Single-column ACM Master Article template</a></div>
         <div class="solid"><span class="label">File</span>PDF, up to 100 MB</div>
         <div class="solid"><span class="label">Anonymity</span>Not anonymous: include author names and affiliations</div>
@@ -422,11 +446,15 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     li.className = u.confirmed ? 'solid' : 'dashed';
     const w = document.createElement('span'); w.className = 'when'; w.textContent = u.when;
     const t = document.createElement('span'); t.textContent = u.text;
+    if (u.submit) {   // orange Submit button; filled in and shown by the settings script once SUBMISSION_URL is set
+      const a = document.createElement('a'); a.className = 'submit-text submit-link upd-submit'; a.textContent = 'Submit →';
+      a.href = '#call'; a.target = '_blank'; a.rel = 'noopener'; a.hidden = true; t.append(' ', a);
+    }
     li.append(w, t); list.appendChild(li);
   });
   const latest = UPDATES.filter(u => u.confirmed).pop();
   const el = document.getElementById('latest');
-  if (latest) el.innerHTML = '<b>Latest</b>' + latest.text.replace(/</g, '&lt;') + ' →'; else el.remove();
+  if (latest) { el.innerHTML = '<b>Latest</b>' + latest.text.replace(/</g, '&lt;') + ' →'; el.href = latest.link || '#updates'; } else el.remove();
 })();
 
 /* ---------- menu bar ---------- */
@@ -636,7 +664,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (/^https:\/\//.test(SUBMISSION_URL)) {
     const box = document.getElementById('submit-box');
     box.className = 'solid';
-    box.innerHTML = `<span class="label">Submit</span><a href="${esc(SUBMISSION_URL)}" target="_blank" rel="noopener"><b>Submit a position paper →</b></a>`;
+    box.innerHTML = `<span class="label">Submit</span><a class="submit-btn" href="${esc(SUBMISSION_URL)}" target="_blank" rel="noopener">Submit a position paper</a>`;
+    document.querySelectorAll('.submit-link').forEach(a => { a.href = SUBMISSION_URL; a.hidden = false; });
   }
 })();
 </script>

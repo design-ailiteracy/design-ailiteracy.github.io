@@ -36,7 +36,9 @@ Until a photo is uploaded, the person's initials are shown.
 
 **Logos** in `assets/logos/`: SVG preferred, transparent background. Shown 36 px tall in the footer.
 `exploratorium.svg`, `georgia-tech.svg`, `northwestern.svg`, `imls.svg`.
-The logo row stays hidden until at least one logo is uploaded. If you only have PNG files, change the matching `.svg` to `.png` in the footer of `index.html`.
+The logo row stays hidden until at least one logo is uploaded.
+
+**CHI 2027 logo** in `assets/logos/`: `chi2027.svg` (or `chi2027.png`). It appears above the title, linked to the CHI 2027 website, and stays hidden until uploaded. Use the official file from the conference. If you only have PNG files, change the matching `.svg` to `.png` in the footer of `index.html`.
 
 Check each institution's and IMLS's logo-use guidelines before posting.
 
